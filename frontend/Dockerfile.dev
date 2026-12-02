@@ -1,0 +1,10 @@
+FROM node:24-alpine
+
+WORKDIR /app
+
+# Install Linux-native optional dependencies in the image. The Compose named
+# volume keeps them isolated from Windows host node_modules when source is mounted.
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+
+EXPOSE 5173

@@ -4,26 +4,30 @@
 
 @layer base {
   :root, .dark {
-    --background: 222 47% 6%;
-    --foreground: 210 40% 96%;
-    --card: 222 35% 9%;
-    --card-foreground: 210 40% 96%;
-    --popover: 222 35% 10%;
-    --popover-foreground: 210 40% 96%;
-    --primary: 217 91% 60%;
+    --background: 0 0% 0%;
+    --foreground: 0 0% 100%;
+    --card: 0 0% 8%;
+    --card-foreground: 0 0% 100%;
+    --popover: 0 0% 10%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 72 100% 50%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 217 25% 14%;
-    --secondary-foreground: 210 40% 96%;
-    --muted: 217 25% 14%;
-    --muted-foreground: 215 20% 68%;
-    --accent: 217 25% 17%;
-    --accent-foreground: 210 40% 96%;
+    --secondary: 60 100% 50%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 60%;
+    --accent: 65 100% 50%;
+    --accent-foreground: 0 0% 100%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 210 18% 4%;
     --border: 217 22% 20%;
     --input: 217 22% 24%;
     --ring: 217 91% 60%;
     --radius: 0.625rem;
+    --color-success: 140 71% 45%;
+    --color-warning: 60 100% 50%;
+    --color-danger: 0 84% 60%;
+    --color-info: 200 100% 50%;
     --sidebar: 222 38% 8%;
     --sidebar-foreground: 210 40% 96%;
     --sidebar-border: 217 22% 18%;
@@ -39,6 +43,21 @@
     --duration-slow: 350ms;
     --pulse-duration: 3s;
   }
+
+/* Brand palette */
+:root, .dark {
+  --bg-main: 120 2% 4%; /* #0A0B08 */
+  --bg-secondary: 125 2% 5%; /* #10120D */
+  --bg-elevated: 129 3% 7%; /* #171A12 */
+  --bg-interactive: 136 4% 9%; /* #202419 */
+  --border-subtle: 148 5% 12%; /* #34392A */
+  --text-primary: 80 15% 93%; /* #F1F2E9 */
+  --text-secondary: 80 10% 80%; /* #B7BBAA */
+  --text-muted: 80 8% 58%; /* #858B78 */
+  --accent-primary: 89 100% 50%; /* #CCFF00 */
+  --accent-secondary: 94 100% 75%; /* #DFFF00 */
+  --highlight: 60 100% 50%; /* #FFFF00 */
+}
 
   .light {
     --background: 210 29% 97%;
@@ -113,12 +132,33 @@
   .scrollbar-none { scrollbar-width: none; -ms-overflow-style: none; }
   .scrollbar-none::-webkit-scrollbar { display: none; }
   .memory-pulse { animation: pulse-ring var(--pulse-duration, 3s) ease-in-out infinite; }
+   .glass { @apply bg-background/30 backdrop-blur-xl border border-border/30 rounded-lg; }
+   .neon-glow { box-shadow: 0 0 8px hsl(var(--primary)), 0 0 16px hsl(var(--primary)); }
+/* New token utilities */
+.bg-main { background-color: hsl(var(--bg-main)); }
+.bg-secondary { background-color: hsl(var(--bg-secondary)); }
+.bg-elevated { background-color: hsl(var(--bg-elevated)); }
+.bg-interactive { background-color: hsl(var(--bg-interactive)); }
+.text-primary { color: hsl(var(--text-primary)); }
+.text-secondary { color: hsl(var(--text-secondary)); }
+.text-muted { color: hsl(var(--text-muted)); }
+.border-subtle { border-color: hsl(var(--border-subtle)); }
+.accent-primary { background-color: hsl(var(--accent-primary)); color: #000; }
+.accent-secondary { background-color: hsl(var(--accent-secondary)); }
+.highlight { background-color: hsl(var(--highlight)); }
 }
 
 @keyframes pulse-ring {
   0%, 100% { opacity: 0.12; transform: scale(1); }
   50% { opacity: 0.4; transform: scale(1.18); }
 }
+
+/* Fade-in and press animations */
+.animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+.animate-press { animation: press 0.1s ease-out; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes press { 0% { transform: scale(1); } 50% { transform: scale(0.96); } 100% { transform: scale(1); } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

@@ -5,7 +5,7 @@ services:
     environment:
       POSTGRES_DB: casemind
       POSTGRES_USER: casemind
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-casemind-local}
+      POSTGRES_PASSWORD: casemind_password
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
@@ -24,7 +24,65 @@ services:
       - "127.0.0.1:6334:6334"
     volumes:
       - casemind-qdrant:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333 && printf \"GET /readyz HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q \"200\" <&3'"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      ENVIRONMENT: development
+      DATABASE_URL: postgresql+psycopg2://casemind:casemind_password@postgres:5432/casemind
+      DOCUMENT_STORAGE_PATH: /var/lib/casemind/documents
+      QDRANT_URL: http://qdrant:6333
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+      FRONTEND_URL: http://localhost:5173
+      TRUSTED_HOSTS: localhost,127.0.0.1,backend
+    command:
+      - sh
+      - -c
+      - alembic upgrade head && exec uvicorn main:app --host 0.0.0.0 --port 8000 --reload --no-access-log --no-proxy-headers
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./backend:/app
+      - casemind-documents:/var/lib/casemind/documents
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    restart: unless-stopped
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000/api/v1
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - ./frontend:/app
+      - casemind-frontend-node-modules:/app/node_modules
+    command: npm run dev -- --host 0.0.0.0 --port 5173
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173').then(response => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      backend:
+        condition: service_healthy
 
 volumes:
   casemind-postgres:
   casemind-qdrant:
+  casemind-documents:
+  casemind-frontend-node-modules:

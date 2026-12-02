@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="hsl(var(--primary))" stroke-width="2">
+  <path d="M20,180 C100,20 300,20 380,180" stroke-linecap="round" />
+  <circle cx="30" cy="170" r="4" fill="hsl(var(--primary))" />
+  <circle cx="200" cy="30" r="4" fill="hsl(var(--primary))" />
+  <circle cx="370" cy="170" r="4" fill="hsl(var(--primary))" />
+  <style>
+    @keyframes pulse {
+      0% { opacity: 0.3; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.1); }
+      100% { opacity: 0.3; transform: scale(0.9); }
+    }
+    circle, path { animation: pulse 3s infinite ease-in-out; }
+  </style>
+</svg>

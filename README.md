@@ -44,41 +44,19 @@ Provider-backed answering and semantic indexing require server-side Groq/Gemini 
 - PostgreSQL 16 (or Docker)
 - Qdrant (local executable or Docker) for document retrieval
 
-## Local setup
+## Local setup with Docker Desktop
 
-### 1. Start infrastructure
-
-```bash
-docker compose up -d postgres qdrant
-```
-
-Docker is optional. Existing native PostgreSQL and Qdrant services work as long as `DATABASE_URL` and `QDRANT_URL` point to them. The database named in `DATABASE_URL` must exist; Alembic creates and updates the application tables.
-
-### 2. Configure and run the backend
-
-From `backend/`, copy `.env.example` to `.env` and replace the local password and secret.
+1. Start Docker Desktop.
+2. Copy `backend/.env.example` to `backend/.env` and set `SECRET_KEY` to a random value of at least 32 characters. The sample's provider credentials can stay blank.
+3. From the repository root, run:
 
 ```bash
-python -m venv venv
-./venv/Scripts/pip install -r requirements.txt
-./venv/Scripts/alembic upgrade head
-./venv/Scripts/uvicorn main:app --reload
+docker compose up --build
 ```
 
-On macOS/Linux, use `venv/bin/...` instead of `venv/Scripts/...`.
+Compose starts PostgreSQL, Qdrant, the backend, and the Vite frontend. The backend waits for PostgreSQL and Qdrant, applies Alembic migrations automatically, then starts the API. Open `http://localhost:5173`; API docs are at `http://localhost:8000/docs`. PostgreSQL and Qdrant are available on `localhost:5432` and `localhost:6333` for local tools. Data is retained in Docker volumes.
 
-The API is available at `http://localhost:8000`; interactive docs are at `http://localhost:8000/docs`.
-
-### 3. Configure and run the frontend
-
-From `frontend/`, copy `.env.example` to `.env`, then run:
-
-```bash
-npm ci
-npm run dev
-```
-
-Open `http://localhost:3000`, create a workspace, then sign in.
+Stop the services with `Ctrl+C`, or run `docker compose down` from another terminal. This preserves the volumes. `docker compose down -v` deletes the local database, Qdrant index, and uploaded documents.
 
 ## Environment variables
 
@@ -128,7 +106,7 @@ Browser checks: install Python backend dependencies and run `npx playwright inst
 frontend/        React application and design system
 backend/         FastAPI API, domain services, models, and migrations
 docs/            product documentation plus current/target architecture
-compose.yaml     local PostgreSQL and Qdrant services
+compose.yaml     local frontend, backend, PostgreSQL, and Qdrant stack
 compose.production.yaml  host-neutral production reference
 .github/workflows/       CI and manually gated image preparation
 ```
@@ -140,4 +118,3 @@ compose.production.yaml  host-neutral production reference
 - Tenant-owned Case queries are filtered by the authenticated organization in the backend.
 - Retrieved documents are treated as untrusted context, separated from system instructions, and tenant-filtered before prompt construction.
 - No compliance certification is claimed by this project.
-

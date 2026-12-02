@@ -33,7 +33,7 @@ export function TicketsPage() {
   const [sortField, setSortField] = useState<SortField>('createdAt')
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc')
   const [page, setPage] = useState(1)
-  const pageSize = 10
+  const pageSize = 10;
 
   const [deleteTarget, setDeleteTarget] = useState<Ticket | null>(null)
 
@@ -135,7 +135,7 @@ export function TicketsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold font-display tracking-tight text-foreground">
-            Cases
+            Case Explorer
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
             Monitor, triage, and resolve customer support incidents across your organization.

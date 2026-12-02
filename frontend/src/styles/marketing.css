@@ -1,14 +1,84 @@
-  .marketing-container { @apply mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-10; }
-  .marketing-section { @apply py-16 sm:py-20; }
-  .marketing-heading { @apply mt-5 text-balance font-display text-3xl font-semibold leading-tight tracking-[-0.04em] sm:text-4xl lg:text-5xl; }
-  .marketing-eyebrow { @apply flex items-center gap-2 text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground; }
-  .marketing [id] { scroll-margin-top: 100px; }
-  .marketing-hero-grid {
-    background-image: radial-gradient(hsl(var(--primary) / 0.14) 1px, transparent 1px);
-    background-size: 24px 24px;
-    mask-image: linear-gradient(to bottom, transparent, black 15%, transparent 60%);
-  }
-  .marketing summary::marker { color: hsl(var(--primary)); }
+.marketing-container { @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-10; }
+.marketing-section { @apply py-20 sm:py-28; }
+.marketing-heading { @apply mt-5 text-balance font-display text-3xl font-bold leading-tight tracking-[-0.04em] sm:text-4xl lg:text-5xl text-foreground; }
+.marketing-eyebrow { @apply inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1 text-2xs font-mono font-medium uppercase tracking-[0.2em] text-primary; }
+.marketing [id] { scroll-margin-top: 96px; }
+
+/* Cinematic Background Grids & Ambient Lighting */
+.marketing-hero-grid {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -20%, hsl(var(--primary) / 0.18), transparent 70%),
+    radial-gradient(circle 800px at 80% 10%, hsl(265 89% 65% / 0.12), transparent 60%),
+    radial-gradient(circle 600px at 15% 40%, hsl(186 95% 48% / 0.08), transparent 50%),
+    linear-gradient(hsl(var(--foreground) / 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--foreground) / 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 30%, black 40%, transparent 95%);
+}
+
+.marketing-ambient-glow {
+  position: absolute;
+  pointer-events: none;
+  filter: blur(80px);
+  opacity: 0.5;
+  border-radius: 9999px;
+  z-index: 0;
+}
+
+/* Glassmorphism & Hairline Cards */
+.glass-panel {
+  background: hsl(var(--card) / 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid hsl(var(--border) / 0.8);
+  box-shadow: 0 4px 24px -1px hsl(222 47% 2% / 0.4), inset 0 1px 0 0 hsl(var(--foreground) / 0.08);
+}
+
+.glass-panel-elevated {
+  background: hsl(var(--card) / 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid hsl(var(--primary) / 0.25);
+  box-shadow: 0 12px 36px -4px hsl(var(--primary) / 0.12), 0 4px 12px -2px hsl(222 47% 2% / 0.5), inset 0 1px 1px 0 hsl(var(--foreground) / 0.12);
+}
+
+/* Illuminated Border on Hover */
+.illuminated-card {
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.illuminated-card:hover {
+  border-color: hsl(var(--primary) / 0.45);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px -8px hsl(var(--primary) / 0.15), 0 0 0 1px hsl(var(--primary) / 0.25);
+}
+
+/* Neural Network Beam Animation */
+@keyframes flow-beam {
+  0% { transform: translateY(-100%); opacity: 0; }
+  30% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translateY(100%); opacity: 0; }
+}
+
+.flow-beam {
+  animation: flow-beam 3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Pulse Glow */
+@keyframes radial-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.4; }
+  50% { transform: scale(1.12); opacity: 0.8; }
+}
+
+.radial-pulse {
+  animation: radial-pulse 4s ease-in-out infinite;
+}
+
+.marketing summary::marker { color: hsl(var(--primary)); }
+
+/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .marketing *, .marketing *::before, .marketing *::after {
     animation: none !important;

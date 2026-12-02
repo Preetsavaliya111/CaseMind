@@ -1,11 +1,26 @@
-import { useEffect, useRef, useState } from 'react'
-import { AlertCircle, BookOpen, Brain, ChevronDown, Database, ExternalLink, FileText, Plus, Send, ShieldCheck, ThumbsDown, ThumbsUp, User } from 'lucide-react'
-import { Link, useLocation } from 'react-router-dom'
-import { Button, Card, CardContent, Textarea } from '@/components/ui'
-import { MarkdownRenderer } from '@/features/chat/components/MarkdownRenderer'
-import { aiService, type AIAnswer, type AICitation, type AIStatus } from '@/features/chat/services/aiService'
-import type { ApiError } from '@/types'
-import { cn } from '@/utils'
+import { useEffect, useRef, useState } from 'react';
+import {
+  AlertCircle,
+  Brain,
+  ChevronDown,
+  Database,
+  ExternalLink,
+  FileText,
+  Plus,
+  Send,
+  ShieldCheck,
+  ThumbsDown,
+  ThumbsUp,
+  User,
+} from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { Button, Card, CardContent } from '@/components/ui';
+import { MarkdownRenderer } from '@/features/chat/components/MarkdownRenderer';
+import { KnowledgeVisualization } from '@/components/KnowledgeVisualization';
+import { SuggestionTile } from '@/components/SuggestionTile';
+import { aiService, type AIAnswer, type AICitation, type AIStatus } from '@/features/chat/services/aiService';
+import type { ApiError } from '@/types';
+import { cn } from '@/utils';
 
 interface WorkspaceMessage {
   id: string
@@ -38,6 +53,7 @@ export function ChatPage() {
   const [isSending, setIsSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [showTechnical, setShowTechnical] = useState(false)
+  const [showRecent, setShowRecent] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -81,8 +97,8 @@ export function ChatPage() {
   }
 
   return (
-    <div className="flex h-[calc(100vh-3.5rem)] overflow-hidden bg-background">
-      <aside className="hidden w-72 shrink-0 border-r bg-card/50 p-4 lg:flex lg:flex-col">
+    <div className="flex h-[calc(100vh-3.5rem)] overflow-hidden bg-main text-primary font-sans">
+      <aside className="hidden w-72 shrink-0 border-r bg-elevated p-4 lg:flex lg:flex-col border-subtle animate-fade-in">
         <Button size="sm" onClick={resetConversation}><Plus className="h-4 w-4" />New conversation</Button>
         <div className="mt-6 space-y-3">
           <p className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">Available knowledge</p>
@@ -90,12 +106,30 @@ export function ChatPage() {
             <p className="text-xs text-destructive">Status is unavailable.</p>
           ) : status ? (
             <>
-              <Metric icon={FileText} label="Search-ready documents" value={status.indexed_documents} />
+              <Metric icon={FileText} label="Search‑ready documents" value={status.indexed_documents} />
               <Metric icon={ShieldCheck} label="Reviewed solutions" value={status.verified_memory_items} />
               <Metric icon={Database} label="Sources available" value={status.available_evidence} />
             </>
           ) : <p className="text-xs text-muted-foreground">Checking workspace…</p>}
         </div>
+        {/* Recent knowledge collapsible */}
+        {status && (
+          <div className="mt-4">
+            <button
+              className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm font-medium bg-elevated border border-subtle hover:bg-interactive transition-colors"
+              onClick={() => setShowRecent((v) => !v)}
+            >
+              Recent knowledge
+              <ChevronDown className={`h-4 w-4 transition-transform ${showRecent ? 'rotate-180' : ''}`} />
+            </button>
+            {showRecent && (
+              <div className="mt-2 space-y-2">
+                {/* Placeholder for recent items – replace with real data when available */}
+                <p className="text-xs text-muted-foreground">No recent items.</p>
+              </div>
+            )}
+          </div>
+        )}
         <div className="mt-auto rounded-xl border bg-background p-3 text-xs text-muted-foreground">
           Answers use evidence belonging to your organization. Every returned source is linked below the answer.
         </div>
@@ -105,7 +139,7 @@ export function ChatPage() {
         <header data-tour="assistant-intro" className="flex items-center justify-between border-b px-5 py-3">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><Brain className="h-5 w-5" /></div>
-            <div><h1 className="text-sm font-semibold">Ask CaseMind</h1><p className="text-2xs text-muted-foreground">Ask questions using your organization’s cases and knowledge</p></div>
+            <div><h1 className="text-2xl font-display font-semibold">Ask CaseMind</h1><p className="text-sm text-secondary">Ask questions using your organization’s cases and knowledge</p></div>
           </div>
           <span className={cn('rounded-full px-2.5 py-1 text-2xs font-medium', status?.configured ? 'bg-success/10 text-success' : 'bg-warning/10 text-warning')}>
             {status?.configured ? 'Ready to help' : 'AI setup pending'}
@@ -122,12 +156,16 @@ export function ChatPage() {
             )}
 
             {messages.length === 0 && (
-              <div className="py-8 text-center">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><BookOpen className="h-7 w-7" /></div>
-                <h2 className="mt-5 text-xl font-semibold tracking-tight">Ask about previous solutions and trusted knowledge</h2>
-                <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">CaseMind looks through information your organization can access and provides an answer with sources. If there is not enough information, it tells you clearly.</p>
-                <div className="mx-auto mt-6 grid max-w-2xl gap-2 sm:grid-cols-3">
-                  {prompts.map((prompt) => <button key={prompt} disabled={!status?.configured} onClick={() => send(prompt)} className="rounded-xl border bg-card p-3 text-left text-xs leading-relaxed transition-colors hover:border-primary/40 hover:bg-muted/40 disabled:cursor-not-allowed disabled:opacity-50">{prompt}</button>)}
+              <div className="py-12 text-center">
+                <KnowledgeVisualization />
+                <h2 className="mt-5 text-3xl font-display text-primary">Find the answer. Not just a ticket.</h2>
+                <p className="mx-auto mt-2 max-w-xl text-base text-secondary">
+                  Connect past resolutions, trusted knowledge, and root‑cause insights to understand what happened and what to do next.
+                </p>
+                <div className="mx-auto mt-6 grid max-w-2xl gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {prompts.map((p) => (
+                    <SuggestionTile key={p} prompt={p} disabled={!status?.configured} onClick={() => send(p)} />
+                  ))}
                 </div>
               </div>
             )}
@@ -138,7 +176,7 @@ export function ChatPage() {
                   {message.role === 'assistant' ? <Brain className="h-4 w-4" /> : <User className="h-4 w-4" />}
                 </div>
                 <div className={cn('max-w-[88%] space-y-3', message.role === 'user' && 'text-right')}>
-                  <div className={cn('rounded-2xl p-4 text-left text-sm', message.role === 'assistant' ? 'rounded-tl-sm border bg-card' : 'rounded-tr-sm bg-primary text-primary-foreground')}>
+                  <div className={cn('rounded-2xl p-4 text-left text-sm', message.role === 'assistant' ? 'rounded-tl-sm border bg-elevated' : 'rounded-tr-sm bg-primary text-primary-foreground')}>
                     {message.role === 'assistant' ? <MarkdownRenderer content={message.content} /> : <p className="whitespace-pre-wrap">{message.content}</p>}
                   </div>
                   {message.citations && message.citations.length > 0 && (
@@ -172,13 +210,35 @@ export function ChatPage() {
           </div>
         </section>
 
-        <footer className="border-t bg-card/60 p-4">
-          <form className="mx-auto flex max-w-4xl items-end gap-2" onSubmit={(event) => { event.preventDefault(); send() }}>
-            <Textarea value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send() } }} placeholder={status?.configured ? 'Ask about cases, solutions, or trusted knowledge…' : 'Ask an administrator to finish AI setup'} rows={2} disabled={!status?.configured || isSending} className="resize-none" />
-            <Button type="submit" size="icon" disabled={!input.trim() || !status?.configured || isSending} aria-label="Send question"><Send className="h-4 w-4" /></Button>
-          </form>
-          <p className="mt-2 text-center text-2xs text-muted-foreground">Review cited evidence before acting on an AI-generated answer.</p>
-        </footer>
+        <footer className="border-t bg-interactive p-4">
+  <div className="mx-auto max-w-4xl flex items-end gap-2 rounded-lg bg-elevated border border-subtle p-3">
+    <textarea
+      value={input}
+      onChange={(e) => setInput(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          send();
+        }
+      }}
+      placeholder={status?.configured ? 'Ask about a previous incident, resolution, or trusted document...' : 'Ask an administrator to finish AI setup'}
+      rows={2}
+      disabled={!status?.configured || isSending}
+      className="flex-grow resize-none rounded-lg border border-subtle bg-elevated p-3 focus:outline-none focus:ring-2 focus:ring-primary"
+    />
+    <Button
+      type="submit"
+      disabled={!input.trim() || !status?.configured || isSending}
+      aria-label="Send question"
+      className="accent-primary hover:opacity-90"
+    >
+      <Send className="h-4 w-4" />
+    </Button>
+  </div>
+  <p className="mt-2 text-center text-2xs text-muted-foreground">
+    Review cited evidence before acting on an AI-generated answer.
+  </p>
+</footer>
       </main>
     </div>
   )
