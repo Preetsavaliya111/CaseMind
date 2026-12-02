@@ -10,7 +10,7 @@ for (const width of [390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Your team solved this before.')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText("Your Support Team's Intelligence, Finally Connected.")
     await expect(page.getByRole('link', { name: 'Create your workspace' }).first()).toHaveAttribute('href', '/register')
     await page.getByRole('button', { name: 'Answer', exact: true }).click()
     await expect(page.getByText('Suggested next step', { exact: true })).toBeVisible()
@@ -20,10 +20,13 @@ for (const width of [390, 768, 1440]) {
       await page.keyboard.press('Escape')
       await expect(page.getByRole('button', { name: 'Open navigation' })).toBeFocused()
     }
-    await page.getByText('Does it connect to our existing helpdesk?', { exact: true }).click()
-    await expect(page.getByText('External helpdesk, Slack, Jira and GitHub integrations are not available yet.', { exact: false })).toBeVisible()
+    await page.getByText('Who is CaseMind built for?', { exact: true }).click()
+    await expect(page.getByText('Support teams investigating complex and recurring issues', { exact: false })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     await page.screenshot({ path: testInfo.outputPath(`landing-${width}.png`), fullPage: true })
+    if (width < 640) {
+      await page.getByRole('button', { name: 'Open navigation' }).click()
+    }
     await page.getByRole('link', { name: 'Sign in', exact: true }).last().click()
     await expect(page).toHaveURL(/\/login$/)
     expect(errors).toEqual([])
